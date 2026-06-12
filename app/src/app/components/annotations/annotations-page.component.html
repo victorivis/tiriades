@@ -1,0 +1,132 @@
+<div class="annotations-page">
+  <div class="page-header">
+    <div>
+      <h1>{{ pageTitle() }}</h1>
+      <p>{{ pageDescription() }}</p>
+    </div>
+    <div class="header-actions">
+      <div class="kind-switch">
+        <button
+          class="btn"
+          type="button"
+          [class.btn-primary]="kind() === 'annotation'"
+          [class.btn-secondary]="kind() !== 'annotation'"
+          (click)="switchKind('annotation')"
+        >
+          Annotation
+        </button>
+        <button
+          class="btn"
+          type="button"
+          [class.btn-primary]="kind() === 'remark'"
+          [class.btn-secondary]="kind() !== 'remark'"
+          (click)="switchKind('remark')"
+        >
+          Remark
+        </button>
+      </div>
+      <div class="page-actions">
+        <button class="btn btn-secondary" type="button" (click)="backToList()">Lista</button>
+        <button class="btn btn-primary" type="button" (click)="create()">{{ createButtonLabel() }}</button>
+      </div>
+    </div>
+  </div>
+
+  @if (error()) {
+    <div class="error-message">{{ error() }}</div>
+  }
+
+  @if (mode() === 'list') {
+    <section class="panel">
+      <div class="panel-header">
+        <h2>{{ listTitle() }}</h2>
+        <span>{{ entries().length }} {{ countLabel() }}</span>
+      </div>
+
+      @if (loading()) {
+        <p class="muted">Carregando...</p>
+      }
+
+      @if (!loading() && entries().length === 0) {
+        <p class="muted">{{ emptyMessage() }}</p>
+      }
+
+      @if (!loading() && entries().length > 0) {
+        <div class="annotation-list">
+          @for (entry of entries(); track entry.id) {
+            <article class="annotation-card">
+              <div class="annotation-meta">
+                <strong>{{ entry.createdAt | date: 'dd/MM/yyyy HH:mm' }}</strong>
+                <span class="annotation-id">{{ entry.id }}</span>
+              </div>
+              <p>{{ entry.text }}</p>
+              <div class="annotation-actions">
+                <button class="btn btn-secondary" type="button" (click)="view(entry)">Visualizar</button>
+                <button class="btn btn-warning" type="button" (click)="edit(entry)">Editar</button>
+              </div>
+            </article>
+          }
+        </div>
+      }
+    </section>
+  }
+
+  @if (mode() === 'view' && selectedEntry()) {
+    <section class="panel">
+      <div class="panel-header">
+        <h2>{{ viewTitle() }}</h2>
+        <button class="btn btn-warning" type="button" (click)="edit(selectedEntry()!)">Editar</button>
+      </div>
+
+      <div class="view-box">
+        <p class="view-label">ID</p>
+        <p>{{ selectedEntry()!.id }}</p>
+
+        <p class="view-label">Criada em</p>
+        <p>{{ selectedEntry()!.createdAt | date: 'dd/MM/yyyy HH:mm' }}</p>
+
+        <p class="view-label">Texto</p>
+        <p class="view-text">{{ selectedEntry()!.text }}</p>
+      </div>
+    </section>
+  }
+
+  @if (mode() === 'new' || mode() === 'edit') {
+    <section class="panel">
+      <div class="panel-header">
+        <h2>{{ formTitle() }}</h2>
+        <button class="btn btn-secondary" type="button" (click)="cancelEdit()">Cancelar</button>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="save()" class="annotation-form">
+        @if (mode() === 'edit') {
+          <div class="form-group">
+            <label for="createdAt">Data</label>
+            <input id="createdAt" type="datetime-local" formControlName="createdAt" class="form-input" />
+          </div>
+        }
+        <div class="form-group">
+          <label for="text">Texto</label>
+          <textarea id="text" formControlName="text" rows="6" class="form-input"></textarea>
+          @if (form.get('text')?.invalid && form.get('text')?.touched) {
+            <div class="form-error">
+              @if (form.get('text')?.errors?.['required']) {
+                <p>Texto é obrigatório.</p>
+              }
+              @if (form.get('text')?.errors?.['minlength']) {
+                <p>Texto deve ter no mínimo 5 caracteres.</p>
+              }
+            </div>
+          }
+        </div>
+
+        <div class="page-actions">
+          <button class="btn btn-primary" type="submit" [disabled]="saving()">
+            {{ saving() ? 'Salvando...' : 'Salvar' }}
+          </button>
+          <button class="btn btn-secondary" type="button" (click)="backToList()">Voltar</button>
+        </div>
+      </form>
+    </section>
+  }
+</div>

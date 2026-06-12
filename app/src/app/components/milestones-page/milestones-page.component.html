@@ -1,0 +1,28 @@
+<div class="milestones-page">
+  <div class="tab-bar">
+    <button
+      class="tab"
+      [class.active]="activeTab() === 'today'"
+      (click)="setTab('today')"
+    >
+      Marco de Hoje
+    </button>
+    <button
+      class="tab"
+      [class.active]="activeTab() === 'all'"
+      (click)="setTab('all')"
+    >
+      Todos os Marcos
+    </button>
+  </div>
+
+  <div class="tab-content">
+    @if (activeTab() === 'today') {
+      <app-daily-milestone />
+    }
+    @if (activeTab() === 'all') {
+      <app-all-milestones />
+    }
+  </div>
+</div>
+

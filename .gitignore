@@ -1,0 +1,60 @@
+# Root ignore for both projects in Tiriades/
+
+# Local batch files
+/tiriade.bat
+/full_tiriades.bat
+
+# Annotations
+/notes/
+*.txt
+
+# IDEs and editors
+**/.idea/
+**/.vscode/
+**/*.iml
+**/*.iws
+**/*.ipr
+**/.project
+**/.classpath
+**/.settings/
+**/.factorypath
+**/.springBeans
+**/.sts4-cache/
+**/.c9/
+**/*.launch
+**/*.sublime-workspace
+
+# Operating system files
+**/.DS_Store
+**/Thumbs.db
+**/desktop.ini
+
+# Logs and temporary files
+**/*.log
+**/*.tmp
+**/*.swp
+**/*.swo
+**/temp/
+**/tmp/
+
+# Angular / Node
+/app/app-tiriades/node_modules/
+/app/app-tiriades/dist/
+/app/app-tiriades/out-tsc/
+/app/app-tiriades/bazel-out/
+/app/app-tiriades/.angular/cache/
+/app/app-tiriades/coverage/
+/app/app-tiriades/.sass-cache/
+/app/app-tiriades/typings/
+/app/app-tiriades/__screenshots__/
+/app/app-tiriades/.history/
+package-lock.json
+
+# Spring Boot / Maven
+/tiriades/target/
+/tiriades/build/
+/tiriades/.mvn/wrapper/maven-wrapper.jar
+
+# Keep source-controlled build helpers if needed
+# (no extra rules here)
+

@@ -1,0 +1,38 @@
+.milestones-page {
+  padding: 20px;
+  display: grid;
+  gap: 20px;
+}
+
+.tab-bar {
+  display: flex;
+  gap: 12px;
+}
+
+.tab {
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid #e5e7eb;
+  background: #fff;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.tab.active {
+  background: #2563eb;
+  color: #fff;
+  border-color: #2563eb;
+}
+
+.tab-content {
+  display: grid;
+  gap: 20px;
+}
+
+@media (max-width: 720px) {
+  .tab-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+

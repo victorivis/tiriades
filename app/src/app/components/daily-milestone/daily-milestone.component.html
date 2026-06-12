@@ -1,0 +1,134 @@
+<div class="milestone-container">
+  <div class="milestone-header">
+    <h1>Marco de Hoje</h1>
+    @if (milestone()) {
+      <p class="date">{{ milestone()?.date | date: 'dd/MM/yyyy' }}</p>
+    }
+  </div>
+
+  @if (loading()) {
+    <div class="loading">
+      <p>Carregando...</p>
+    </div>
+  }
+
+  @if (error() && !milestone()) {
+    <div class="error-message">
+      <p>{{ error() }}</p>
+      <button class="btn btn-primary" (click)="loadTodayMilestone()">Tentar Novamente</button>
+    </div>
+  }
+
+  @if (error() && milestone()) {
+    <div class="error-message">
+      {{ error() }}
+    </div>
+  }
+
+  <div class="milestone-content">
+    <form [formGroup]="milestoneForm" (ngSubmit)="saveMilestone()" class="milestone-form">
+      <div class="form-group">
+        <label for="training">Treino</label>
+        <p class="form-hint">Digite os treinos separados por vírgula</p>
+        <textarea
+          id="training"
+          formControlName="training"
+          placeholder="Ex: Corrida 5km, Musculação 1h"
+          class="form-input form-textarea"
+          rows="3"
+          [readonly]="!editMode()"
+        ></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="medication">Medicação</label>
+        <p class="form-hint">Digite as medicações separadas por vírgula</p>
+        <textarea
+          id="medication"
+          formControlName="medication"
+          placeholder="Ex: Vitamina D, Probiótico"
+          class="form-input form-textarea"
+          rows="3"
+          [readonly]="!editMode()"
+        ></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="competitiveProgramming">Programação Competitiva (%)</label>
+        <p class="form-hint">Progresso do dia em programação competitiva (0-100)</p>
+        <div class="progress-input">
+          <input
+            id="competitiveProgramming"
+            type="number"
+            formControlName="competitiveProgramming"
+            min="0"
+            max="100"
+            class="form-input"
+            [disabled]="!editMode()"
+          />
+          <span class="percentage">{{ milestoneForm.get('competitiveProgramming')?.value || 0 }}%</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" [style.width.%]="milestoneForm.get('competitiveProgramming')?.value || 0"></div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="hobbies">Hobbies</label>
+        <p class="form-hint">Digite os hobbies separados por vírgula</p>
+        <textarea
+          id="hobbies"
+          formControlName="hobbies"
+          placeholder="Ex: Leitura de ficção científica, Videogame"
+          class="form-input form-textarea"
+          rows="3"
+          [readonly]="!editMode()"
+        ></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="activities">Activities</label>
+        <p class="form-hint">Digite as atividades separadas por vírgula</p>
+        <textarea
+          id="activities"
+          formControlName="activities"
+          placeholder="Ex: Leitura, Caminhada, Estudos"
+          class="form-input form-textarea"
+          rows="3"
+          [readonly]="!editMode()"
+        ></textarea>
+      </div>
+
+      <div class="form-actions">
+        @if (!editMode()) {
+          <button
+            type="button"
+            class="btn btn-primary"
+            (click)="enterEditMode()"
+            [disabled]="loading()"
+          >
+            Editar
+          </button>
+        }
+        @if (editMode()) {
+          <button
+            type="submit"
+            class="btn btn-primary"
+            [disabled]="loading() || milestoneForm.invalid"
+          >
+            {{ loading() ? 'Salvando...' : 'Salvar' }}
+          </button>
+          <button
+            type="button"
+            class="btn btn-secondary"
+            (click)="cancelEdit()"
+            [disabled]="loading()"
+          >
+            Cancelar
+          </button>
+        }
+      </div>
+    </form>
+  </div>
+</div>
+

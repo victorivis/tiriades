@@ -1,0 +1,60 @@
+<div class="books-container">
+  <div class="books-header">
+    <h1>Meus Livros</h1>
+    <button class="btn btn-primary" (click)="createNewBook()">+ Novo Livro</button>
+  </div>
+
+  @if (loading()) {
+    <div class="loading">
+      <p>Carregando livros...</p>
+    </div>
+  }
+
+  @if (error()) {
+    <div class="error-message">
+      <p>{{ error() }}</p>
+      <button class="btn btn-secondary" (click)="loadBooks()">Tentar Novamente</button>
+    </div>
+  }
+
+  @if (!loading() && books().length === 0 && !error()) {
+    <div class="no-books">
+      <p>Nenhum livro encontrado</p>
+      <button class="btn btn-primary" (click)="createNewBook()">Adicionar Primeiro Livro</button>
+    </div>
+  }
+
+  <div class="books-grid">
+    @for (book of books(); track book.id) {
+      <div class="book-card">
+        <div class="book-header">
+          <h2>{{ book.title }}</h2>
+          <span class="author">{{ book.author }}</span>
+        </div>
+
+        <div class="book-progress">
+          <div class="progress-bar">
+                <div class="progress-fill" [style.width.%]="book.readPercentage*100"></div>
+          </div>
+              <p class="progress-text">{{ book.currentPage }} / {{ book.totalPages }} páginas ({{ (book.readPercentage * 100) | number: '1.0-0' }}%)</p>
+        </div>
+
+        <div class="book-info">
+          @if (book.comment) {
+            <p class="comment">{{ book.comment }}</p>
+          }
+          @if (book.quotes.length > 0) {
+            <p class="quotes-count">{{ book.quotes.length }} citação(ões)</p>
+          }
+        </div>
+
+        <div class="book-actions">
+          <button class="btn btn-info" (click)="viewBook(book.id)">Detalhes</button>
+          <button class="btn btn-warning" (click)="editBook(book.id)">Editar</button>
+          <button class="btn btn-danger" (click)="deleteBook(book.id)">Deletar</button>
+        </div>
+      </div>
+    }
+  </div>
+</div>
+

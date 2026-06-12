@@ -1,0 +1,234 @@
+<div class="detail-container">
+  <div class="detail-header">
+    <button class="btn btn-secondary" (click)="backToList()">← Voltar</button>
+    <button class="btn btn-warning" (click)="editBook()">Editar</button>
+  </div>
+
+  @if (loading()) {
+    <div class="loading">
+      <p>Carregando...</p>
+    </div>
+  }
+
+  @if (error()) {
+    <div class="error-message">
+      {{ error() }}
+    </div>
+  }
+
+  @if (book() && !loading()) {
+    <div class="book-detail">
+      <div class="book-header">
+        <h1>{{ book()!.title }}</h1>
+        <p class="author">Autor: {{ book()!.author }}</p>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-button" [class.active]="selectedTab() === 'progress'" (click)="selectTab('progress')">
+          Leitura
+        </button>
+        <button class="tab-button" [class.active]="selectedTab() === 'annotations'" (click)="selectTab('annotations')">
+          Anotações
+        </button>
+      </div>
+
+      @if (selectedTab() === 'progress') {
+        <div class="book-section">
+          <h2>Progresso de Leitura</h2>
+          <div class="progress-bar">
+            <div class="progress-fill" [style.width.%]="book()!.readPercentage * 100"></div>
+          </div>
+          <p class="progress-text">{{ book()!.currentPage }} / {{ book()!.totalPages }} páginas ({{ (book()!.readPercentage * 100) | number: '1.0-0' }}%)</p>
+
+          <div class="page-update-form">
+            <form [formGroup]="pageForm" (ngSubmit)="updatePage()">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="currentPage">Atualizar Página Atual</label>
+                  <input
+                    id="currentPage"
+                    type="number"
+                    formControlName="currentPage"
+                    min="0"
+                    [max]="book()!.totalPages"
+                    class="form-input"
+                  />
+                </div>
+                <button type="submit" class="btn btn-primary" [disabled]="loading()">
+                  {{ loading() ? 'Atualizando...' : 'Atualizar' }}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="book-section">
+          <h2>Progresso diário</h2>
+          @if (dailyProgress().length === 0) {
+            <div class="daily-progress-empty">
+              <p>Nenhum progresso registrado ainda</p>
+            </div>
+          }
+          @if (dailyProgress().length > 0) {
+            <div class="daily-progress-list">
+              @for (entry of dailyProgress(); track entry.date) {
+                <div class="daily-progress-row">
+                  <div class="daily-progress-meta">
+                    <span class="daily-progress-date">{{ entry.date | date: 'dd/MM/yyyy' }}</span>
+                    <span class="daily-progress-pages">
+                      {{ entry.pagesRead }} páginas
+                      ({{ entry.pageAtEnd }} total)
+                      {{ (100*entry.pagesRead/book()!.totalPages).toFixed(2) }}%
+                    </span>
+                  </div>
+                  <div class="daily-progress-bar">
+                    <div
+                      class="daily-progress-fill"
+                      [style.width.%]="dailyProgressMax() ? (entry.pagesRead / dailyProgressMax()) * 100 : 0"
+                    ></div>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+
+        @if (book()!.comment) {
+          <div class="book-section">
+            <h2>Comentário</h2>
+            <p class="comment-text">{{ book()!.comment }}</p>
+          </div>
+        }
+
+        <div class="book-section">
+          <h2>Citações ({{ book()!.quotes.length }})</h2>
+          @if (book()!.quotes.length === 0) {
+            <div class="no-quotes">
+              <p>Nenhuma citação adicionada</p>
+            </div>
+          }
+          @if (book()!.quotes.length > 0) {
+            <div class="quotes-list">
+              @for (quote of book()!.quotes; track $index) {
+                <div class="quote-item">
+                  <p>"{{ quote }}"</p>
+                </div>
+              }
+            </div>
+          }
+
+          <button
+            type="button"
+            class="btn btn-secondary"
+            (click)="showAddQuoteForm.set(!showAddQuoteForm())"
+          >
+            {{ showAddQuoteForm() ? 'Cancelar' : '+ Adicionar Citação' }}
+          </button>
+
+          @if (showAddQuoteForm()) {
+            <div class="add-quote-form">
+              <form [formGroup]="quoteForm" (ngSubmit)="addQuote()">
+                <div class="form-group">
+                  <textarea
+                    formControlName="quote"
+                    placeholder="Digite a citação"
+                    class="form-input form-textarea"
+                    rows="3"
+                  ></textarea>
+                  @if (quoteForm.get('quote')?.invalid && quoteForm.get('quote')?.touched) {
+                    <div class="form-error">
+                      @if (quoteForm.get('quote')?.errors?.['required']) {
+                        <p>Citação é obrigatória</p>
+                      }
+                      @if (quoteForm.get('quote')?.errors?.['minlength']) {
+                        <p>Citação deve ter no mínimo 5 caracteres</p>
+                      }
+                    </div>
+                  }
+                </div>
+                <button type="submit" class="btn btn-primary" [disabled]="loading() || quoteForm.invalid">
+                  {{ loading() ? 'Adicionando...' : 'Adicionar' }}
+                </button>
+              </form>
+            </div>
+          }
+        </div>
+      }
+
+      @if (selectedTab() === 'annotations') {
+        <div class="book-section">
+          <div class="section-header">
+            <h2>Anotações ({{ annotations().length }})</h2>
+            <button type="button" class="btn btn-secondary" (click)="resetAnnotationForm()">Nova anotação</button>
+          </div>
+
+          @if (annotationLoading()) {
+            <div class="loading">
+              <p>Carregando anotações...</p>
+            </div>
+          }
+
+          @if (!annotationLoading() && annotations().length === 0) {
+            <div class="no-annotations">
+              <p>Nenhuma anotação criada ainda</p>
+            </div>
+          }
+
+          @if (!annotationLoading() && annotations().length > 0) {
+            <div class="annotations-list">
+              @for (annotation of annotations(); track annotation.id) {
+                <div class="annotation-card">
+                  <div class="annotation-meta">
+                    <span>{{ annotation.createdAt | date: 'dd/MM/yyyy HH:mm' }}</span>
+                    @if (editingAnnotationId() === annotation.id) {
+                      <span class="annotation-badge">Editando</span>
+                    }
+                  </div>
+                  <p>{{ annotation.text }}</p>
+                  <button type="button" class="btn btn-warning btn-small" (click)="editAnnotation(annotation)">
+                    Editar
+                  </button>
+                </div>
+              }
+            </div>
+          }
+
+          <div class="annotation-form">
+            <h3>{{ editingAnnotationId() ? 'Editar anotação' : 'Nova anotação' }}</h3>
+            <form [formGroup]="annotationForm" (ngSubmit)="submitAnnotation()">
+              <div class="form-group">
+                <textarea
+                  formControlName="text"
+                  placeholder="Escreva sua anotação"
+                  class="form-input form-textarea"
+                  rows="4"
+                ></textarea>
+                @if (annotationForm.get('text')?.invalid && annotationForm.get('text')?.touched) {
+                  <div class="form-error">
+                    @if (annotationForm.get('text')?.errors?.['required']) {
+                      <p>Texto é obrigatório</p>
+                    }
+                    @if (annotationForm.get('text')?.errors?.['minlength']) {
+                      <p>Texto deve ter no mínimo 5 caracteres</p>
+                    }
+                  </div>
+                }
+              </div>
+
+              <div class="form-actions annotation-actions">
+                <button type="submit" class="btn btn-primary" [disabled]="annotationLoading() || annotationForm.invalid">
+                  {{ annotationLoading() ? 'Salvando...' : (editingAnnotationId() ? 'Atualizar' : 'Adicionar') }}
+                </button>
+                @if (editingAnnotationId()) {
+                  <button type="button" class="btn btn-secondary" (click)="cancelAnnotationEdit()" [disabled]="annotationLoading()">
+                    Cancelar
+                  </button>
+                }
+              </div>
+            </form>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

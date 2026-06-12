@@ -1,0 +1,120 @@
+<div class="form-container">
+  <div class="form-header">
+    <h1>{{ isEditMode() ? 'Editar Livro' : 'Novo Livro' }}</h1>
+  </div>
+
+  @if (error()) {
+    <div class="error-message">
+      {{ error() }}
+    </div>
+  }
+
+  <form [formGroup]="bookForm" (ngSubmit)="onSubmit()" class="book-form">
+    <div class="form-group">
+      <label for="title">Título *</label>
+      <input
+        id="title"
+        type="text"
+        formControlName="title"
+        placeholder="Digite o título do livro"
+        class="form-input"
+      />
+      @if (title?.invalid && title?.touched) {
+        <div class="form-error">
+          @if (title?.errors?.['required']) {
+            <p>Título é obrigatório</p>
+          }
+          @if (title?.errors?.['minlength']) {
+            <p>Título deve ter no mínimo 3 caracteres</p>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="form-group">
+      <label for="author">Autor *</label>
+      <input
+        id="author"
+        type="text"
+        formControlName="author"
+        placeholder="Digite o nome do autor"
+        class="form-input"
+      />
+      @if (author?.invalid && author?.touched) {
+        <div class="form-error">
+          @if (author?.errors?.['required']) {
+            <p>Autor é obrigatório</p>
+          }
+          @if (author?.errors?.['minlength']) {
+            <p>Autor deve ter no mínimo 3 caracteres</p>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="totalPages">Total de Páginas *</label>
+        <input
+          id="totalPages"
+          type="number"
+          formControlName="totalPages"
+          placeholder="0"
+          class="form-input"
+        />
+        @if (totalPages?.invalid && totalPages?.touched) {
+          <div class="form-error">
+            @if (totalPages?.errors?.['required']) {
+              <p>Total de páginas é obrigatório</p>
+            }
+            @if (totalPages?.errors?.['min']) {
+              <p>Total de páginas deve ser maior que 0</p>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="currentPage">Página Atual *</label>
+        <input
+          id="currentPage"
+          type="number"
+          formControlName="currentPage"
+          placeholder="0"
+          class="form-input"
+        />
+        @if (currentPage?.invalid && currentPage?.touched) {
+          <div class="form-error">
+            @if (currentPage?.errors?.['required']) {
+              <p>Página atual é obrigatória</p>
+            }
+            @if (currentPage?.errors?.['min']) {
+              <p>Página atual não pode ser negativa</p>
+            }
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="comment">Comentário</label>
+      <textarea
+        id="comment"
+        formControlName="comment"
+        placeholder="Digite um comentário sobre o livro"
+        class="form-input form-textarea"
+        rows="4"
+      ></textarea>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary" [disabled]="loading()">
+        {{ loading() ? 'Salvando...' : isEditMode() ? 'Atualizar' : 'Criar' }}
+      </button>
+      <button type="button" class="btn btn-secondary" (click)="cancel()" [disabled]="loading()">
+        Cancelar
+      </button>
+    </div>
+  </form>
+</div>
+

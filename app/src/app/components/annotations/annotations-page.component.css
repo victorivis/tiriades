@@ -1,0 +1,162 @@
+.annotations-page {
+  padding: 24px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.page-header,
+.panel-header,
+.page-actions,
+.annotation-actions,
+.annotation-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.page-header,
+.panel-header {
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.header-actions,
+.kind-switch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.header-actions {
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.kind-switch .btn {
+  min-width: 110px;
+}
+
+.panel {
+  background: #fff;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+  margin-bottom: 20px;
+}
+
+.annotation-list {
+  display: grid;
+  gap: 16px;
+}
+
+.annotation-card {
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 16px;
+  background: #fafafa;
+}
+
+.annotation-card p,
+.view-box p {
+  margin: 0;
+}
+
+.annotation-card .annotation-actions {
+  margin-top: 12px;
+}
+
+.annotation-meta {
+  justify-content: space-between;
+  margin-bottom: 10px;
+  color: #6b7280;
+  font-size: 0.9rem;
+}
+
+.annotation-id,
+.view-label,
+.muted {
+  color: #6b7280;
+}
+
+.view-box {
+  display: grid;
+  gap: 8px;
+}
+
+.view-label {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.view-text {
+  white-space: pre-wrap;
+}
+
+.annotation-form {
+  display: grid;
+  gap: 16px;
+}
+
+.form-group {
+  display: grid;
+  gap: 8px;
+}
+
+.form-input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.form-error {
+  color: #b91c1c;
+}
+
+.error-message {
+  margin-bottom: 16px;
+}
+
+.btn {
+  border: 0;
+  border-radius: 8px;
+  padding: 10px 14px;
+  cursor: pointer;
+}
+
+.btn-primary {
+  background: #2563eb;
+  color: white;
+}
+
+.btn-secondary {
+  background: #e5e7eb;
+  color: #111827;
+}
+
+.btn-warning {
+  background: #f59e0b;
+  color: white;
+}
+
+@media (max-width: 720px) {
+  .page-header,
+  .panel-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .header-actions {
+    width: 100%;
+    align-items: flex-start;
+  }
+
+  .kind-switch,
+  .page-actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+}
+

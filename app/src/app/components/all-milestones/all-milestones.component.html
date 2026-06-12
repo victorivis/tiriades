@@ -1,0 +1,81 @@
+<div class="all-milestones">
+  <div class="page-header">
+    <div>
+      <h2>Todos os Marcos</h2>
+      <p class="muted">Selecione um marco para editar o conteudo e a data/hora.</p>
+    </div>
+    <button class="btn btn-secondary" (click)="loadMilestones()" [disabled]="loading()">
+      Recarregar
+    </button>
+  </div>
+
+  @if (loading()) {
+    <div class="panel">Carregando...</div>
+  }
+
+  @if (error()) {
+    <div class="panel error">{{ error() }}</div>
+  }
+
+  <div class="milestone-grid">
+    @for (milestone of milestones(); track milestone.id) {
+      <div class="milestone-card">
+        <div class="milestone-meta">
+          <span>{{ (milestone.dateTime || milestone.date) | date: 'dd/MM/yyyy HH:mm' }}</span>
+          <span class="muted">{{ milestone.id }}</span>
+        </div>
+        <p><strong>Treino:</strong> {{ milestone.training?.join(', ') || '-' }}</p>
+        <p><strong>Medicação:</strong> {{ milestone.medication?.join(', ') || '-' }}</p>
+        <p><strong>Prog. Competitiva:</strong> {{ milestone.competitiveProgramming || 0 }}%</p>
+        <p><strong>Hobbies:</strong> {{ milestone.hobbies?.join(', ') || '-' }}</p>
+        <p><strong>Atividades:</strong> {{ milestone.activities?.join(', ') || '-' }}</p>
+        <button class="btn btn-primary" (click)="selectMilestone(milestone)">Editar</button>
+      </div>
+    }
+  </div>
+
+  @if (selected()) {
+    <div class="modal-backdrop" (click)="cancelEdit()"></div>
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3>Editar marco</h3>
+        <button type="button" class="btn btn-secondary" (click)="cancelEdit()">Fechar</button>
+      </div>
+      <form [formGroup]="editForm" (ngSubmit)="save()" class="form">
+        <label>
+          Data e hora
+          <input type="datetime-local" formControlName="dateTime" class="form-input" />
+        </label>
+        <label>
+          Treino
+          <input type="text" formControlName="training" class="form-input" />
+        </label>
+        <label>
+          Medicação
+          <input type="text" formControlName="medication" class="form-input" />
+        </label>
+        <label>
+          Programação Competitiva (%)
+          <input type="number" formControlName="competitiveProgramming" class="form-input" min="0" max="100" />
+        </label>
+        <label>
+          Hobbies
+          <input type="text" formControlName="hobbies" class="form-input" />
+        </label>
+        <label>
+          Atividades
+          <input type="text" formControlName="activities" class="form-input" />
+        </label>
+
+        <div class="actions">
+          <button type="submit" class="btn btn-primary" [disabled]="loading() || editForm.invalid">
+            {{ loading() ? 'Salvando...' : 'Salvar' }}
+          </button>
+          <button type="button" class="btn btn-secondary" (click)="cancelEdit()" [disabled]="loading()">
+            Cancelar
+          </button>
+        </div>
+      </form>
+    </div>
+  }
+</div>

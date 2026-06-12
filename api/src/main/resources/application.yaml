@@ -1,0 +1,32 @@
+spring:
+  application:
+    name: tiriades
+  profiles:
+    active: dev
+
+  data:
+    mongodb:
+      host: localhost
+      port: 27017
+      database: tiriades_db
+
+  mvc:
+    pathmatch:
+      matching-strategy: ANT_PATH_MATCHER
+
+storage:
+  wiredTiger:
+    collectionConfig:
+      blockCompressor: zstd
+
+server:
+  port: 8080
+  error:
+    include-message: always
+
+logging:
+  level:
+    org:
+      springframework:
+        data:
+          mongodb: DEBUG
